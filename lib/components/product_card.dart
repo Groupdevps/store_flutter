@@ -1,21 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_store/models/product.dart';
 
 class ProductCard extends StatefulWidget {
-  final String title = 'Producto';
-  final String price = '0';
-  final int amount = 0;
-  final String img = '/assets/images/product.jpg';
-  final VoidCallback? onAdd;
-  final VoidCallback? onRemove;
+  final Product product;
+  final Function(Product, int) onAddToCard;
 
   const ProductCard({
     super.key,
-    required title,
-    required price,
-    required img,
-    required amount,
-    this.onAdd,
-    this.onRemove,
+    required this.product,
+    required this.onAddToCard,
   });
 
   @override
@@ -23,6 +16,26 @@ class ProductCard extends StatefulWidget {
 }
 
 class _ProductCardState extends State<ProductCard> {
+  int amount = 0;
+
+  void onAdd() {
+    setState(() {
+      amount++;
+    });
+  }
+
+  void onRemove() {
+    if (amount == 0) return;
+    setState(() {
+      amount--;
+    });
+  }
+
+  void handleAddToCart() {
+    if (amount == 0) return;
+    widget.onAddToCard(widget.product, amount);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -32,10 +45,20 @@ class _ProductCardState extends State<ProductCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: double.infinity,
-            height: 160,
-            child: Image.network(widget.img, fit: BoxFit.cover),
+          Expanded(
+            child: Image.network(
+              widget.product.img!,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              cacheWidth: 400,
+              cacheHeight: 300,
+              errorBuilder: (_, __, ___) {
+                return Image.asset(
+                  'assets/images/product.jpg',
+                  fit: BoxFit.cover,
+                );
+              },
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(12),
@@ -43,7 +66,7 @@ class _ProductCardState extends State<ProductCard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  widget.title,
+                  widget.product.title!,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -51,7 +74,7 @@ class _ProductCardState extends State<ProductCard> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  widget.price,
+                  '\$ ${widget.product.price}',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
@@ -62,21 +85,30 @@ class _ProductCardState extends State<ProductCard> {
                 Row(
                   children: [
                     IconButton(
-                      icon: Icon(Icons.remove_circle_outline),
-                      onPressed: null,
+                      icon: const Icon(Icons.remove_circle_outline),
+                      onPressed: onRemove,
                     ),
                     Text(
-                      widget.amount.toString(),
+                      amount.toString(),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     IconButton(
-                      icon: Icon(Icons.add_circle_outline),
-                      onPressed: null,
+                      icon: const Icon(Icons.add_circle_outline),
+                      onPressed: onAdd,
                     ),
                   ],
+                ),
+                SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: amount == 0 ? null : handleAddToCart,
+                    icon: const Icon(Icons.shopping_cart),
+                    label: const Text('Agregar al carrito'),
+                  ),
                 ),
               ],
             ),

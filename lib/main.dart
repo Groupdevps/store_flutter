@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_store/components/product_card.dart';
+import 'package:flutter_store/providers/cart_provider.dart';
+import 'package:flutter_store/models/product.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_store/pages/cart_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp(
       title: 'Flutter Store',
       theme: ThemeData(
@@ -23,47 +27,63 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class MyHomePage extends StatefulWidget {
+class MyHomePage extends ConsumerStatefulWidget {
   const MyHomePage({super.key, required this.title});
 
   final String title;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  ConsumerState<MyHomePage> createState() => _MyHomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-  final List<Map<String, String>> products = [
-    {
-      'title': 'Hamburguesa',
-      'price': '\$18.000',
-      // 'img': 'https://picsum.photos/400/300?1',
-    },
-    {
-      'title': 'Pizza',
-      'price': '\$25.000',
-      'img': 'https://picsum.photos/400/300?2',
-    },
-    {
-      'title': 'Hot Dog',
-      'price': '\$12.000',
-      'img': 'https://picsum.photos/400/300?3',
-    },
-    {
-      'title': 'Papas',
-      'price': '\$8.000',
-      'img': 'https://picsum.photos/400/300?4',
-    },
+class _MyHomePageState extends ConsumerState<MyHomePage> {
+  final List<Product> products = [
+    Product(
+      id: '1',
+      title: 'Hamburguesa',
+      price: 18000,
+      img: 'https://picsum.photos/400/300?1',
+    ),
+    Product(
+      id: '2',
+      title: 'Pizza',
+      price: 25000,
+      img: 'https://picsum.photos/400/300?2',
+    ),
+    Product(
+      id: '3',
+      title: 'Hot Dog',
+      price: 12.000,
+      img: 'https://picsum.photos/400/300?3',
+    ),
+    Product(
+      id: '4',
+      title: 'Papas',
+      price: 8.000,
+      img: 'https://picsum.photos/400/300?4',
+    ),
   ];
-  void _incrementCounter() {
+  void addToCart(dynamic product, amount) {
     setState(() {
-      _counter++;
+      ref.read(cartProvider.notifier).addToCart(product, amount);
+
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${product.title} agregado al carrito ($amount)'),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final cart = ref.watch(cartProvider);
+    final itemsCount = ref.watch(cartItemsCountProvider);
+    final total = ref.watch(cartToTotalProvider);
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -85,8 +105,8 @@ class _MyHomePageState extends State<MyHomePage> {
                     color: Colors.red,
                     shape: BoxShape.circle,
                   ),
-                  child: const Text(
-                    '3',
+                  child: Text(
+                    '$itemsCount',
                     style: TextStyle(color: Colors.white, fontSize: 12),
                   ),
                 ),
@@ -112,13 +132,8 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
         itemBuilder: (context, index) {
           final product = products[index];
-          return ProductCard(
-            title: product['title'],
-            price: product['price'],
-            img: product['img'],
-            amount: product['amount'],
-            onAdd: null,
-            onRemove: null,
+          return RepaintBoundary(
+            child: ProductCard(product: product, onAddToCard: addToCart),
           );
         },
       ),
@@ -136,20 +151,25 @@ class _MyHomePageState extends State<MyHomePage> {
         ),
         child: Row(
           children: [
-            const Text(
-              '3 items | \$1.200',
+            Text(
+              '$itemsCount items | \$${total.toStringAsFixed(0)}',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
             ),
             const Spacer(),
-            ElevatedButton(onPressed: null, child: const Text('Go to')),
+            ElevatedButton(
+              onPressed: itemsCount == 0
+                  ? null
+                  : () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CartPage()),
+                      );
+                    },
+              child: const Text('Go to'),
+            ),
           ],
         ),
       ),
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: _incrementCounter,
-      //   tooltip: 'hola',
-      //   child: const Icon(Icons.add),
-      // ),
     );
   }
 }
