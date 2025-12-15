@@ -42,25 +42,29 @@ class _MyHomePageState extends ConsumerState<MyHomePage> {
       id: '1',
       title: 'Hamburguesa',
       price: 18000,
-      img: 'https://picsum.photos/400/300?1',
+      img:
+          'https://cdn.pixabay.com/photo/2021/12/13/17/59/fast-food-6868812_1280.jpg',
     ),
     Product(
       id: '2',
       title: 'Pizza',
       price: 25000,
-      img: 'https://picsum.photos/400/300?2',
+      img:
+          'https://images.pexels.com/photos/1566837/pexels-photo-1566837.jpeg?_gl=1*1fy3702*_ga*MTgyMTU2OTY1LjE3NjUyNTQ2NDQ.*_ga_8JE65Q40S6*czE3NjU3Nzg5OTYkbzIkZzEkdDE3NjU3NzkwMjQkajMyJGwwJGgw',
     ),
     Product(
       id: '3',
       title: 'Hot Dog',
       price: 12.000,
-      img: 'https://picsum.photos/400/300?3',
+      img:
+          'https://cdn.pixabay.com/photo/2019/03/26/00/41/hot-dog-4081683_1280.jpg',
     ),
     Product(
       id: '4',
       title: 'Papas',
       price: 8.000,
-      img: 'https://picsum.photos/400/300?4',
+      img:
+          'https://cdn.pixabay.com/photo/2025/10/07/11/16/fries-9878943_1280.jpg',
     ),
   ];
   void addToCart(dynamic product, amount) {

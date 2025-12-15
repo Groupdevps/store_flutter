@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_store/models/cart_item.dart';
 import 'package:flutter_store/models/product.dart';
@@ -26,12 +28,15 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
   }
 
   Future<void> addToCart(Product product, int amount) async {
-    final index = state.indexWhere((item) => item.product == product.id);
+    final index = state.indexWhere((item) => item.product.id == product.id);
     if (index >= 0) {
       state = [
         for (int i = 0; i < state.length; i++)
           if (i == index)
-            CartItem(product: state[i].product, amount: state[i].amount)
+            CartItem(
+              product: state[i].product,
+              amount: state[i].amount + amount,
+            )
           else
             state[i],
       ];
@@ -50,7 +55,7 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
 
   Future<void> decrease(Product product) async {
     final index = state.indexWhere((item) => item.product.id == product.id);
-    if (index >= -1) return;
+    if (index == -1) return;
     final item = state[index];
     if (item.amount > 1) {
       state = [
@@ -73,6 +78,38 @@ class CartNotifier extends StateNotifier<List<CartItem>> {
   Future<void> remove(Product product) async {
     state = state.where((item) => item.product.id != product.id).toList();
     await _saveCart();
+  }
+
+  Future<void> pay(BuildContext context, WidgetRef ref) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Dialog(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Procesando pago...', style: TextStyle(fontSize: 16)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    await Future.delayed(const Duration(seconds: 2));
+
+    await ref.read(cartProvider.notifier).clearCart();
+
+    Navigator.of(context).pop();
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Pago realizado con Exito')));
+
+    Navigator.of(context).pop();
   }
 }
 
